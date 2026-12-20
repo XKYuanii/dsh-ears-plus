@@ -1,3 +1,5 @@
+import styles from './MicrophoneButton.module.css'
+
 // Style the pending suffix without touching Lexical's DOM or selection.
 export function createSpeechPreview(buttonRef: { current: HTMLButtonElement | null }) {
   const card = buttonRef?.current?.closest?.("[data-composer-card]")
@@ -6,7 +8,7 @@ export function createSpeechPreview(buttonRef: { current: HTMLButtonElement | nu
   const win = doc?.defaultView
   const registry = win?.CSS?.highlights
   if (!win || !registry || !win.Highlight) return null
-  const name = "dsh-ears-preview"
+  const name = styles['dsh-ears-preview']
   let active: Highlight | undefined, pending = "", previous = ""
   const clear = () => {
     if (active && registry.get(name) === active) registry.delete(name)

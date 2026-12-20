@@ -30,7 +30,7 @@ export const localeZh = {
   voiceUnavailableRecorder: '当前浏览器不支持所选后端的音频录制',
   displayName: '显示名称',
   displayNameHint: '设置页侧边栏的显示名称',
-  displayNamePlugin: 'dsh-ears',
+  displayNamePlugin: 'dsh-ears-plus',
   displayNameVoice: '语音',
   description: '语音识别与文本润色',
   tabs: '设置分组',
@@ -48,7 +48,7 @@ export const localeZh = {
   aboutUpdateAvailable: '有新版本：{version}',
   aboutUnpublished: '尚未发布，无法检查更新',
   aboutCheckFailed: '检查更新失败',
-  aboutCopyCommand: '复制命令',
+  aboutCopyCommand: '复制下载地址',
   backend: '识别后端',
   backendHintWebSpeech: '浏览器实时识别',
   backendHintLocalWhisper: '本地Whisper推理',
@@ -242,7 +242,7 @@ export const localeZh = {
   errorPolishTooLarge: '润色服务返回的文本过长',
   errorPolishUnexpected: '润色请求失败：{detail}',
   errorPolishRouteFailed: 'dsh 润色模型未能完成请求',
-  errorPolishSettingsUnavailable: 'dsh-ears 配置不可用',
+  errorPolishSettingsUnavailable: 'dsh-ears-plus 配置不可用',
 } as const
 
 export type LocaleKey = keyof typeof localeZh
@@ -272,7 +272,7 @@ export const localeEn = {
   voiceUnavailableRecorder: 'This browser does not support audio recording for the selected backend',
   displayName: 'Display name',
   displayNameHint: 'Display name shown in the settings sidebar',
-  displayNamePlugin: 'dsh-ears',
+  displayNamePlugin: 'dsh-ears-plus',
   displayNameVoice: 'Voice',
   description: 'Speech recognition and text polishing',
   tabs: 'Settings sections',
@@ -290,7 +290,7 @@ export const localeEn = {
   aboutUpdateAvailable: 'A newer version is available: {version}',
   aboutUnpublished: 'Not published yet, so updates cannot be checked',
   aboutCheckFailed: 'Could not check for updates',
-  aboutCopyCommand: 'Copy command',
+  aboutCopyCommand: 'Copy release link',
   backend: 'Recognition backend',
   backendHintWebSpeech: 'Live recognition in the browser',
   backendHintLocalWhisper: 'Local Whisper inference',
@@ -355,7 +355,7 @@ export const localeEn = {
   volcengineRealtimeService: 'Doubao live dictation',
   volcengineApiKeyHint: 'Key from the Volcengine console API Key page; stored keys are never shown',
   volcengineRealtimeModel: 'Streaming model version',
-  volcengineRealtimeModelHint: 'Streaming resource ID. Live revisions for default Chinese/English.',
+  volcengineRealtimeModelHint: 'Streaming resource ID for live Chinese and English recognition',
   volcengineModelSeedasrSaucDuration: 'Doubao streaming ASR model 2.0 (duration)',
   volcengineModelBigasrSaucDuration: 'Doubao streaming ASR model 1.0 (duration)',
   volcengineRecordingModel: 'Recording model version',
@@ -484,7 +484,7 @@ export const localeEn = {
   errorPolishTooLarge: 'The polishing response is too large',
   errorPolishUnexpected: 'The polishing request failed: {detail}',
   errorPolishRouteFailed: 'The dsh polishing model did not complete the request',
-  errorPolishSettingsUnavailable: 'The dsh-ears configuration is unavailable',
+  errorPolishSettingsUnavailable: 'The dsh-ears-plus configuration is unavailable',
 } satisfies Record<LocaleKey, string>
 
 export type Translate = TranslateNS<typeof LOCALE_NAMESPACE>

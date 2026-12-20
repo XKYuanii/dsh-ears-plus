@@ -357,7 +357,7 @@ export async function runCompatibilitySmoke({ projectRoot = resolve(fileURLToPat
       // The Host imports the removed settings.yaml into the profile entry config
       // once the composition settles. JSON is valid YAML, so no emitter is needed.
       const section = scenario === 'canonical' ? canonicalSettingsDocument() : legacySettingsDocument()
-      await writeFile(join(smokeHome, 'settings.yaml'), `${JSON.stringify({ 'dsh-ears': section }, null, 2)}\n`)
+      await writeFile(join(smokeHome, 'settings.yaml'), `${JSON.stringify({ 'dsh-ears-plus': section }, null, 2)}\n`)
       console.log(`[compat] seeded a ${scenario} settings.yaml`)
     }
     console.log('[compat] starting dsh web')
@@ -369,7 +369,7 @@ export async function runCompatibilitySmoke({ projectRoot = resolve(fileURLToPat
     const rootResponse = await waitForHttp(baseUrl, '/', { headers: { cookie } })
     if (!rootResponse.ok) throw new Error(`dsh web root returned HTTP ${rootResponse.status}`)
     const html = await rootResponse.text()
-    const clientEntry = html.match(/\{"id":"dsh-ears","url":"([^"]+)"/u)
+    const clientEntry = html.match(/\{"id":"dsh-ears-plus","url":"([^"]+)"/u)
     if (clientEntry === null) throw new Error('dsh web boot manifest does not contain the dsh-ears Client contribution')
 
     const clientResponse = await waitForHttp(baseUrl, clientEntry[1], undefined)

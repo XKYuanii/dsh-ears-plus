@@ -82,7 +82,7 @@ export type {
 } from './settings/recognition.js'
 export type { SettingsDisplayNameId } from './settings/general.js'
 
-export const SETTINGS_NAMESPACE = 'dsh-ears'
+export const SETTINGS_NAMESPACE = 'dsh-ears-plus'
 export const EARS_SETTINGS_SCHEMA_VERSION = 4 as const
 
 /** Browser-facing flat settings model. */

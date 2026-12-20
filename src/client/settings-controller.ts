@@ -313,7 +313,7 @@ export class EarsSettingsController {
       status: 'error',
       installed: '',
       latest: null,
-      updateCommand: 'dsh plugin --profile web add dsh-ears'
+      updateCommand: 'https://github.com/XKYuanii/dsh-ears-plus/releases/latest'
     }
     if (this.disposed) return fallback
     const result = await this.remote.checkForUpdate()

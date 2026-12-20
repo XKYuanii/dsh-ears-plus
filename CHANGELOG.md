@@ -1,6 +1,15 @@
 # Changelog
 
-All notable changes to dsh-ears are recorded here.
+## [0.4.5] - 2026-12-21
+
+First GitHub release of dsh-ears-plus, based on JUNZE's dsh-ears 0.4.4.
+
+- Show live Volcengine Chinese/English recognition in gray and replace provisional phrases in place.
+- Buffer the opening audio, show the input level on the microphone and surface stalled capture.
+- Wait for final recognition on explicit send. Preserve manual edits and cancel pending sends on failure.
+- Distribute a separate GitHub package. Disable the original before enabling this fork.
+
+Earlier releases below belong to the upstream project.
 
 ## [0.4.4] - 2026-11-09
 

@@ -45,7 +45,7 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
     remoteCtx.effect(() => {
       const disposeLocale = remoteCtx.locale.register(LOCALE_NAMESPACE, { zh: localeZh, en: localeEn })
       return disposeLocale
-    }, 'dsh-ears locale')
+    }, 'dsh-ears-plus locale')
 
     remoteCtx.effect(() => () => {
       for (const session of voiceSessions.values()) session.dispose()
@@ -53,7 +53,7 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
       releaseWarmedMicrophone()
       disposeSounds()
       settingsController.dispose()
-    }, 'dsh-ears settings controller lifecycle')
+    }, 'dsh-ears-plus settings controller lifecycle')
 
     void settingsController.refreshSettings()
     void settingsController.refreshRoutes()
@@ -83,7 +83,7 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
       remoteCtx.slots.register(
         {
           name: 'conversation.input.dock',
-          id: 'dsh-ears-recognition-bar',
+          id: 'dsh-ears-plus-recognition-bar',
           order: 15,
           locale: LOCALE_NAMESPACE,
           inject: (sessionId) => ({
@@ -103,7 +103,7 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
       const registerSection = () => remoteCtx.slots.register(
         {
           name: 'settings.section',
-          id: 'dsh-ears',
+          id: 'dsh-ears-plus',
           order: 16,
           label: sectionLabel(),
           inject: () => ({

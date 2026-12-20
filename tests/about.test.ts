@@ -19,15 +19,15 @@ describe('installed about info', () => {
     const about = readInstalledAboutInfo()
     expect(about.repository).toBe(PLUGIN_REPOSITORY_URL)
     expect(about.repositorySlug).toBe(PLUGIN_REPOSITORY_SLUG)
-    expect(about.version).toBe('0.4.4')
+    expect(about.version).toBe('0.4.5')
     expect(about.license).toBe('MIT')
     expect(about.dshCompatibility).toBe('>=0.2.0-rc.1')
     expect(about.updateCommand).toBe(UPDATE_COMMAND)
   })
 
   it('normalizes a git repository URL into a GitHub slug', () => {
-    expect(repositoryUrlFromPackage({ url: 'git+https://github.com/WizisCool/dsh-ears.git' })).toBe(PLUGIN_REPOSITORY_URL)
-    expect(repositorySlugFromUrl(PLUGIN_REPOSITORY_URL)).toBe('@WizisCool/dsh-ears')
+    expect(repositoryUrlFromPackage({ url: 'git+https://github.com/XKYuanii/dsh-ears-plus.git' })).toBe(PLUGIN_REPOSITORY_URL)
+    expect(repositorySlugFromUrl(PLUGIN_REPOSITORY_URL)).toBe('@XKYuanii/dsh-ears-plus')
   })
 
   it('falls back when a package.json field is missing', async () => {
@@ -76,11 +76,11 @@ describe('version compare', () => {
   })
 })
 
-describe('npm latest check', () => {
+describe('GitHub release check', () => {
   it('honors an already-aborted update check before fetching', async () => {
     const controller = new AbortController()
     controller.abort(new Error('cancelled before update check'))
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ version: '0.1.1' }), { status: 200 }))
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ tag_name: 'v0.1.1' }), { status: 200 }))
 
     await expect(checkForPluginUpdate({
       installed: '0.1.0',
@@ -94,7 +94,7 @@ describe('npm latest check', () => {
     const controller = new AbortController()
     const fetchMock = vi.fn(async () => {
       controller.abort(new Error('cancelled during update check'))
-      return new Response(JSON.stringify({ version: '9.9.9' }), { status: 200 })
+      return new Response(JSON.stringify({ tag_name: 'v9.9.9' }), { status: 200 })
     })
 
     await expect(checkForPluginUpdate({
@@ -120,7 +120,7 @@ describe('npm latest check', () => {
   it('reports an available update from the latest document', async () => {
     const result = await checkForPluginUpdate({
       installed: '0.1.0',
-      fetchImpl: async () => new Response(JSON.stringify({ version: '0.1.1' }), { status: 200 })
+      fetchImpl: async () => new Response(JSON.stringify({ tag_name: 'v0.1.1' }), { status: 200 })
     })
     expect(result.status).toBe('update-available')
     expect(result.latest).toBe('0.1.1')
@@ -130,7 +130,7 @@ describe('npm latest check', () => {
   it('reports up to date when latest matches the install', async () => {
     const result = await checkForPluginUpdate({
       installed: '0.1.0',
-      fetchImpl: async () => new Response(JSON.stringify({ version: '0.1.0' }), { status: 200 })
+      fetchImpl: async () => new Response(JSON.stringify({ tag_name: 'v0.1.0' }), { status: 200 })
     })
     expect(result.status).toBe('up-to-date')
     expect(result.latest).toBe('0.1.0')

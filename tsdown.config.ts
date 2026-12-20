@@ -3,7 +3,7 @@ import { clientBundle } from './tsdown.client.ts'
 
 export default defineConfig([
   {
-    name: 'dsh-ears',
+    name: 'dsh-ears-plus',
     entry: {
       index: 'src/index.ts',
       typert: 'src/typert.ts',
@@ -25,5 +25,5 @@ export default defineConfig([
       dts: '.d.ts'
     })
   },
-  clientBundle('dsh-ears', 'src/client.ts')
+  clientBundle('dsh-ears-plus', 'src/client.ts')
 ])

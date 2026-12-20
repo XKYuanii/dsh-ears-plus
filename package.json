@@ -1,13 +1,13 @@
 {
-  "name": "dsh-ears",
-  "version": "0.4.4",
-  "description": "Voice input plugin for DeepSeek Harness: microphone, transcription, and optional dsh LLM polishing into an editable draft",
+  "name": "dsh-ears-plus",
+  "version": "0.4.5",
+  "description": "Live dictation for DeepSeek Harness with provisional text, real-time microphone feedback and send after final recognition",
   "icon": "./assets/icon.svg",
   "license": "MIT",
   "author": "JUNZE",
-  "homepage": "https://github.com/WizisCool/dsh-ears#readme",
+  "homepage": "https://github.com/XKYuanii/dsh-ears-plus#readme",
   "bugs": {
-    "url": "https://github.com/WizisCool/dsh-ears/issues"
+    "url": "https://github.com/XKYuanii/dsh-ears-plus/issues"
   },
   "keywords": [
     "dsh",
@@ -17,12 +17,9 @@
     "whisper",
     "asr"
   ],
-  "publishConfig": {
-    "access": "public"
-  },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/WizisCool/dsh-ears.git"
+    "url": "git+https://github.com/XKYuanii/dsh-ears-plus.git"
   },
   "type": "module",
   "engines": {
@@ -140,5 +137,9 @@
     "tsdown": "^0.23.4",
     "typescript": "7.0.2",
     "vitest": "^5.1.0"
-  }
+  },
+  "contributors": [
+    "XKYuanii (Plus fork)"
+  ],
+  "private": true
 }

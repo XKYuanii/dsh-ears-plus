@@ -90,7 +90,7 @@ if (invokedPath === modulePath) {
     try {
       const tag = cliTag(args) ?? (process.env.RELEASE_TAG || undefined)
       const result = await checkReleaseMetadata({ tag })
-      console.log(`Release metadata verified for dsh-ears@${result.version}${result.tag === null ? '' : ` (${result.tag})`}`)
+      console.log(`Release metadata verified for dsh-ears-plus@${result.version}${result.tag === null ? '' : ` (${result.tag})`}`)
     } catch (error) {
       console.error(error instanceof Error ? error.message : String(error))
       process.exitCode = 1

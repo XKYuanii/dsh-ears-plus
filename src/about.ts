@@ -5,16 +5,12 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const PLUGIN_LICENSE = 'MIT'
-export const PLUGIN_REPOSITORY_URL = 'https://github.com/WizisCool/dsh-ears'
-export const PLUGIN_REPOSITORY_SLUG = '@WizisCool/dsh-ears'
+export const PLUGIN_REPOSITORY_URL = 'https://github.com/XKYuanii/dsh-ears-plus'
+export const PLUGIN_REPOSITORY_SLUG = '@XKYuanii/dsh-ears-plus'
 export const DSH_COMPATIBILITY = '>=0.2.0-rc.1'
-/**
- * `add` re-resolves `latest` from the registry and rewrites the saved range,
- * so the one command works for first install, in-range updates, and crossings
- * that `pnpm update` clamps to the existing semver range.
- */
-export const UPDATE_COMMAND = 'dsh plugin --profile web add dsh-ears'
-export const NPM_LATEST_URL = 'https://registry.npmjs.org/dsh-ears/latest'
+// Keep the existing wire field, but direct this GitHub-only fork to its own downloads.
+export const UPDATE_COMMAND = PLUGIN_REPOSITORY_URL + '/releases/latest'
+export const LATEST_RELEASE_URL = 'https://api.github.com/repos/XKYuanii/dsh-ears-plus/releases/latest'
 
 const CHECK_TIMEOUT_MS = 15_000
 const MAX_REGISTRY_BYTES = 256 * 1024
@@ -130,7 +126,7 @@ export async function fetchLatestPublishedVersion(options: {
   options.signal?.addEventListener('abort', forwardAbort, { once: true })
   try {
     options.signal?.throwIfAborted()
-    const response = await fetchImpl(NPM_LATEST_URL, {
+    const response = await fetchImpl(LATEST_RELEASE_URL, {
       method: 'GET',
       headers: { accept: 'application/json' },
       signal: timeout.signal
@@ -143,19 +139,19 @@ export async function fetchLatestPublishedVersion(options: {
     }
     const body = await readBoundedText(response, timeout.signal)
     options.signal?.throwIfAborted()
-    if (!response.ok) return { status: 'error', message: `npm registry returned HTTP ${response.status}` }
+    if (!response.ok) return { status: 'error', message: `GitHub Releases returned HTTP ${response.status}` }
     let parsed: unknown
     try {
       parsed = JSON.parse(body)
     } catch {
-      return { status: 'error', message: 'npm registry returned invalid JSON' }
+      return { status: 'error', message: 'GitHub Releases returned invalid JSON' }
     }
     if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return { status: 'error', message: 'npm registry returned no version' }
+      return { status: 'error', message: 'GitHub Releases returned no version' }
     }
-    const version = (parsed as { version?: unknown }).version
-    if (typeof version !== 'string' || version.trim() === '') return { status: 'error', message: 'npm registry returned no version' }
-    return { status: 'ok', version: version.trim() }
+    const version = (parsed as { tag_name?: unknown }).tag_name
+    if (typeof version !== 'string' || version.trim() === '') return { status: 'error', message: 'GitHub Releases returned no version' }
+    return { status: 'ok', version: version.trim().replace(/^v/, '') }
   } catch (error) {
     if (options.signal?.aborted) throw error
     const message = error instanceof Error && error.message.trim() !== '' ? error.message : 'Update check failed'
@@ -198,12 +194,12 @@ async function readBoundedText(response: Response, signal?: AbortSignal): Promis
   const contentLength = Number(response.headers.get('content-length') ?? '')
   if (Number.isFinite(contentLength) && contentLength > MAX_REGISTRY_BYTES) {
     await cancelResponseBody(response)
-    throw new Error('npm registry response is too large')
+    throw new Error('GitHub Releases response is too large')
   }
   if (response.body === null) {
     const body = await response.text()
     signal?.throwIfAborted()
-    if (new TextEncoder().encode(body).byteLength > MAX_REGISTRY_BYTES) throw new Error('npm registry response is too large')
+    if (new TextEncoder().encode(body).byteLength > MAX_REGISTRY_BYTES) throw new Error('GitHub Releases response is too large')
     return body
   }
   const reader = response.body.getReader()
@@ -230,7 +226,7 @@ async function readBoundedText(response: Response, signal?: AbortSignal): Promis
         } catch {
           // Preserve the size-limit error when transport cleanup also fails.
         }
-        throw new Error('npm registry response is too large')
+        throw new Error('GitHub Releases response is too large')
       }
       chunks.push(next.value)
     }

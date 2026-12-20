@@ -20,53 +20,53 @@ function strictCodec(typeSymbol: string, schema: TypertSchema): TypertCodec {
  */
 export const EARS_REMOTE_DESCRIPTORS = [
   {
-    id: 'dsh-ears#dshEars/listRoutes',
+    id: 'dsh-ears-plus#dshEars/listRoutes',
     service: 'dshEarsPolish',
     namespace: 'dshEars',
     method: 'listRoutes',
     invocation: { kind: 'direct' },
     parameters: [],
-    result: strictCodec('dsh-ears#PolishRoute[]', listRoutesResultSchema)
+    result: strictCodec('dsh-ears-plus#PolishRoute[]', listRoutesResultSchema)
   },
   {
-    id: 'dsh-ears#dshEars/listAsrBackends',
+    id: 'dsh-ears-plus#dshEars/listAsrBackends',
     service: 'dshEarsPolish',
     namespace: 'dshEars',
     method: 'listAsrBackends',
     invocation: { kind: 'direct' },
     parameters: [],
-    result: strictCodec('dsh-ears#AsrBackendInfo[]', listAsrBackendsResultSchema)
+    result: strictCodec('dsh-ears-plus#AsrBackendInfo[]', listAsrBackendsResultSchema)
   },
   {
-    id: 'dsh-ears#dshEars/getAbout',
+    id: 'dsh-ears-plus#dshEars/getAbout',
     service: 'dshEarsPolish',
     namespace: 'dshEars',
     method: 'getAbout',
     invocation: { kind: 'direct' },
     parameters: [],
-    result: strictCodec('dsh-ears#AboutInfo', aboutInfoSchema)
+    result: strictCodec('dsh-ears-plus#AboutInfo', aboutInfoSchema)
   },
   {
-    id: 'dsh-ears#dshEars/checkForUpdate',
+    id: 'dsh-ears-plus#dshEars/checkForUpdate',
     service: 'dshEarsPolish',
     namespace: 'dshEars',
     method: 'checkForUpdate',
     invocation: { kind: 'direct' },
     parameters: [],
     cancellation: { parameter: 'signal' },
-    result: strictCodec('dsh-ears#UpdateCheckResult', updateCheckResultSchema)
+    result: strictCodec('dsh-ears-plus#UpdateCheckResult', updateCheckResultSchema)
   },
   {
-    id: 'dsh-ears#dshEars/getSettings',
+    id: 'dsh-ears-plus#dshEars/getSettings',
     service: 'dshEarsPolish',
     namespace: 'dshEars',
     method: 'getSettings',
     invocation: { kind: 'direct' },
     parameters: [],
-    result: strictCodec('dsh-ears#EarsSettingsView', earsSettingsViewSchema)
+    result: strictCodec('dsh-ears-plus#EarsSettingsView', earsSettingsViewSchema)
   },
   {
-    id: 'dsh-ears#dshEars/listCloudProviderModels',
+    id: 'dsh-ears-plus#dshEars/listCloudProviderModels',
     service: 'dshEarsPolish',
     namespace: 'dshEars',
     method: 'listCloudProviderModels',
@@ -80,10 +80,10 @@ export const EARS_REMOTE_DESCRIPTORS = [
       }
     ],
     cancellation: { parameter: 'signal' },
-    result: strictCodec('dsh-ears#CloudProviderModelsView', cloudProviderModelsViewSchema)
+    result: strictCodec('dsh-ears-plus#CloudProviderModelsView', cloudProviderModelsViewSchema)
   },
   {
-    id: 'dsh-ears#dshEars/updateSettings',
+    id: 'dsh-ears-plus#dshEars/updateSettings',
     service: 'dshEarsPolish',
     namespace: 'dshEars',
     method: 'updateSettings',
@@ -92,13 +92,13 @@ export const EARS_REMOTE_DESCRIPTORS = [
       name: 'patch',
       wire: 'patch',
       source: 'json',
-      codec: strictCodec('dsh-ears#EarsSettingsPatch', earsSettingsPatchSchema)
+      codec: strictCodec('dsh-ears-plus#EarsSettingsPatch', earsSettingsPatchSchema)
     }],
     cancellation: { parameter: 'signal' },
-    result: strictCodec('dsh-ears#EarsSettingsView', earsSettingsViewSchema)
+    result: strictCodec('dsh-ears-plus#EarsSettingsView', earsSettingsViewSchema)
   },
   {
-    id: 'dsh-ears#dshEars/transcribe',
+    id: 'dsh-ears-plus#dshEars/transcribe',
     service: 'dshEarsPolish',
     namespace: 'dshEars',
     method: 'transcribe',
@@ -118,10 +118,10 @@ export const EARS_REMOTE_DESCRIPTORS = [
       }
     ],
     cancellation: { parameter: 'signal' },
-    result: strictCodec('dsh-ears#RemoteTextResult', remoteTextResultSchema)
+    result: strictCodec('dsh-ears-plus#RemoteTextResult', remoteTextResultSchema)
   },
   {
-    id: 'dsh-ears#dshEars/listReasoningEfforts',
+    id: 'dsh-ears-plus#dshEars/listReasoningEfforts',
     service: 'dshEarsPolish',
     namespace: 'dshEars',
     method: 'listReasoningEfforts',
@@ -140,10 +140,10 @@ export const EARS_REMOTE_DESCRIPTORS = [
         codec: strictCodec('string', textSchema)
       }
     ],
-    result: strictCodec('dsh-ears#ReasoningEffortsView', reasoningEffortsViewSchema)
+    result: strictCodec('dsh-ears-plus#ReasoningEffortsView', reasoningEffortsViewSchema)
   },
   {
-    id: 'dsh-ears#dshEars/getWhisperModelState',
+    id: 'dsh-ears-plus#dshEars/getWhisperModelState',
     service: 'dshEarsPolish',
     namespace: 'dshEars',
     method: 'getWhisperModelState',
@@ -154,10 +154,10 @@ export const EARS_REMOTE_DESCRIPTORS = [
       source: 'json',
       codec: strictCodec('string', textSchema)
     }],
-    result: strictCodec('dsh-ears#WhisperModelState', whisperModelStateSchema)
+    result: strictCodec('dsh-ears-plus#WhisperModelState', whisperModelStateSchema)
   },
   {
-    id: 'dsh-ears#dshEars/downloadWhisperModel',
+    id: 'dsh-ears-plus#dshEars/downloadWhisperModel',
     service: 'dshEarsPolish',
     namespace: 'dshEars',
     method: 'downloadWhisperModel',
@@ -168,10 +168,10 @@ export const EARS_REMOTE_DESCRIPTORS = [
       source: 'json',
       codec: strictCodec('string', textSchema)
     }],
-    result: strictCodec('dsh-ears#WhisperModelState', whisperModelStateSchema)
+    result: strictCodec('dsh-ears-plus#WhisperModelState', whisperModelStateSchema)
   },
   {
-    id: 'dsh-ears#dshEars/deleteWhisperModel',
+    id: 'dsh-ears-plus#dshEars/deleteWhisperModel',
     service: 'dshEarsPolish',
     namespace: 'dshEars',
     method: 'deleteWhisperModel',
@@ -182,10 +182,10 @@ export const EARS_REMOTE_DESCRIPTORS = [
       source: 'json',
       codec: strictCodec('string', textSchema)
     }],
-    result: strictCodec('dsh-ears#WhisperModelState', whisperModelStateSchema)
+    result: strictCodec('dsh-ears-plus#WhisperModelState', whisperModelStateSchema)
   },
   {
-    id: 'dsh-ears#dshEars/cancelWhisperModelDownload',
+    id: 'dsh-ears-plus#dshEars/cancelWhisperModelDownload',
     service: 'dshEarsPolish',
     namespace: 'dshEars',
     method: 'cancelWhisperModelDownload',
@@ -196,20 +196,20 @@ export const EARS_REMOTE_DESCRIPTORS = [
       source: 'json',
       codec: strictCodec('string', textSchema)
     }],
-    result: strictCodec('dsh-ears#WhisperModelState', whisperModelStateSchema)
+    result: strictCodec('dsh-ears-plus#WhisperModelState', whisperModelStateSchema)
   },
   {
-    id: 'dsh-ears#dshEars/startRealtime',
+    id: 'dsh-ears-plus#dshEars/startRealtime',
     service: 'dshEarsPolish',
     namespace: 'dshEars',
     method: 'startRealtime',
     invocation: { kind: 'direct' },
     parameters: [],
     cancellation: { parameter: 'signal' },
-    result: strictCodec('dsh-ears#RealtimeSession', realtimeSessionSchema)
+    result: strictCodec('dsh-ears-plus#RealtimeSession', realtimeSessionSchema)
   },
   {
-    id: 'dsh-ears#dshEars/sendRealtimeAudio',
+    id: 'dsh-ears-plus#dshEars/sendRealtimeAudio',
     service: 'dshEarsPolish',
     namespace: 'dshEars',
     method: 'sendRealtimeAudio',
@@ -219,29 +219,29 @@ export const EARS_REMOTE_DESCRIPTORS = [
       { name: 'audioBase64', wire: 'audioBase64', source: 'json', codec: strictCodec('string', audioBase64Schema) }
     ],
     cancellation: { parameter: 'signal' },
-    result: strictCodec('dsh-ears#RealtimeTranscript', realtimeTranscriptSchema)
+    result: strictCodec('dsh-ears-plus#RealtimeTranscript', realtimeTranscriptSchema)
   },
   {
-    id: 'dsh-ears#dshEars/finishRealtime',
+    id: 'dsh-ears-plus#dshEars/finishRealtime',
     service: 'dshEarsPolish',
     namespace: 'dshEars',
     method: 'finishRealtime',
     invocation: { kind: 'direct' },
     parameters: [{ name: 'sessionId', wire: 'sessionId', source: 'json', codec: strictCodec('string', textSchema) }],
     cancellation: { parameter: 'signal' },
-    result: strictCodec('dsh-ears#RemoteTextResult', remoteTextResultSchema)
+    result: strictCodec('dsh-ears-plus#RemoteTextResult', remoteTextResultSchema)
   },
   {
-    id: 'dsh-ears#dshEars/cancelRealtime',
+    id: 'dsh-ears-plus#dshEars/cancelRealtime',
     service: 'dshEarsPolish',
     namespace: 'dshEars',
     method: 'cancelRealtime',
     invocation: { kind: 'direct' },
     parameters: [{ name: 'sessionId', wire: 'sessionId', source: 'json', codec: strictCodec('string', textSchema) }],
-    result: strictCodec('dsh-ears#RealtimeCancelled', realtimeCancelledSchema)
+    result: strictCodec('dsh-ears-plus#RealtimeCancelled', realtimeCancelledSchema)
   },
   {
-    id: 'dsh-ears#dshEars/polish',
+    id: 'dsh-ears-plus#dshEars/polish',
     service: 'dshEarsPolish',
     namespace: 'dshEars',
     method: 'polish',
@@ -273,6 +273,6 @@ export const EARS_REMOTE_DESCRIPTORS = [
       }
     ],
     cancellation: { parameter: 'signal' },
-    result: strictCodec('dsh-ears#RemoteTextResult', remoteTextResultSchema)
+    result: strictCodec('dsh-ears-plus#RemoteTextResult', remoteTextResultSchema)
   }
 ] as const

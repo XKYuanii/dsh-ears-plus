@@ -1,4 +1,4 @@
-# Contributing to dsh-ears
+# Contributing to dsh-ears-plus
 
 Thank you for contributing. The project follows the English-first conventions used by the official DeepSeek Harness repository.
 
@@ -13,8 +13,8 @@ After a clone, start here. Product scope and still-open gates are in [`.agent/PL
 ## Clone and install
 
 ```sh
-git clone https://github.com/WizisCool/dsh-ears.git
-cd dsh-ears
+git clone https://github.com/XKYuanii/dsh-ears-plus.git
+cd dsh-ears-plus
 pnpm use:platform
 pnpm install
 pnpm check
@@ -93,13 +93,13 @@ git diff --cached --check
 
 Use the GitHub templates:
 
-- [Bug](https://github.com/WizisCool/dsh-ears/issues/new?template=bug.yml) — a shipped behavior is wrong
-- [Feature](https://github.com/WizisCool/dsh-ears/issues/new?template=feature.yml) — new or changed product behavior
-- [New ASR backend](https://github.com/WizisCool/dsh-ears/issues/new?template=backend.yml) — a transcription service that is not a Custom OpenAI-compatible endpoint
+- [Bug](https://github.com/XKYuanii/dsh-ears-plus/issues/new?template=bug.yml) — a shipped behavior is wrong
+- [Feature](https://github.com/XKYuanii/dsh-ears-plus/issues/new?template=feature.yml) — new or changed product behavior
+- [New ASR backend](https://github.com/XKYuanii/dsh-ears-plus/issues/new?template=backend.yml) — a transcription service that is not a Custom OpenAI-compatible endpoint
 
 English is preferred for issues and required for commits. Chinese is fine in product bug reports.
 
-Do not file a public issue that contains a secret, recording, transcript, or exploit. Use [SECURITY.md](./SECURITY.md) and [private advisories](https://github.com/WizisCool/dsh-ears/security/advisories/new).
+Do not file a public issue that contains a secret, recording, transcript, or exploit. Use [SECURITY.md](./SECURITY.md) and [private advisories](https://github.com/XKYuanii/dsh-ears-plus/security/advisories/new).
 
 PRs should stay on one concern, use Conventional Commits, and name a related issue (`Fixes #NN` or `Related to #NN`) unless the change is a typo or changelog-only edit. The pull request template lists the validation expected before review.
 
@@ -117,22 +117,7 @@ This repository only allows **squash merging** into `master`. When a PR is merge
 
 ## Release
 
-Later versions publish from GitHub Actions, not from a laptop.
-
-1. Bump `version` in `package.json` and cut `CHANGELOG.md`.
-2. Commit on `master` and push.
-3. Tag `vX.Y.Z` and push the tag. That runs [`.github/workflows/publish.yml`](./.github/workflows/publish.yml).
-
-The workflow authenticates to npm with OIDC. It does not use an `NPM_TOKEN` secret. After the first package exists on npm, attach the trusted publisher on the package settings page:
-
-- Provider: GitHub Actions
-- Organization or user: `WizisCool`
-- Repository: `dsh-ears`
-- Workflow filename: `publish.yml` (filename only, no path)
-- Environment: leave empty
-- Allowed action: `npm publish`
-
-Do not commit npm tokens or a project `.npmrc` that contains a token.
+Build with the pinned lockfile. Run the targeted tests, package checks and the release metadata check. Review the archive contents and include the plugin tarball and its SHA-256 checksum in the GitHub release. The fork does not publish to npm.
 
 ## Security
 

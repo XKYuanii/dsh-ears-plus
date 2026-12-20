@@ -75,7 +75,7 @@ export function warmMicrophone(): void {
   })
 }
 
-async function acquireMicrophone(): Promise<MediaStream> {
+export async function acquireMicrophone(): Promise<MediaStream> {
   if (warming !== undefined) {
     try {
       await warming

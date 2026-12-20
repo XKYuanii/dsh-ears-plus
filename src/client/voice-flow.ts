@@ -39,8 +39,10 @@ export function commitTranscript(options: CommitTranscriptOptions): void {
   }
 
   const draftAtStop = options.transcriptAlreadyApplied ? options.latestDraftRef.current : appendToDraft(draftBase, transcript)
-  options.latestDraftRef.current = draftAtStop
-  options.actionsRef.current.setDraft(draftAtStop)
+  if (!options.transcriptAlreadyApplied) {
+    options.latestDraftRef.current = draftAtStop
+    options.actionsRef.current.setDraft(draftAtStop)
+  }
   // Honor the local toggle so an off switch never flashes "polishing".
   // An enabled toggle still asks the Host even with an empty local pair;
   // the Host resolves dsh's agent-default-model selection in that case.
@@ -169,6 +171,7 @@ export function updateDraft(
   actionsRef: { current: DraftActions }
 ): string {
   const nextDraft = appendToDraft(baseDraft, transcript)
+  if (latestDraftRef.current === nextDraft) return nextDraft
   latestDraftRef.current = nextDraft
   actionsRef.current.setDraft(nextDraft)
   return nextDraft

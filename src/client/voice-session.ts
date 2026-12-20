@@ -4,6 +4,8 @@ import type { VoiceInputState } from './voice-flow.js'
 export type VoiceStateDetailParams = Readonly<Record<string, string | number>>
 
 export type VoiceInputSessionSnapshot = {
+  readonly compact?: boolean
+  readonly liveHint?: string
   readonly state: VoiceInputState
   readonly levels: readonly number[]
   readonly detail: string
@@ -92,6 +94,12 @@ export class VoiceInputSession {
         if (NOTICE_STATES.has(this.snapshot.state)) this.setState('idle')
       }, VOICE_ERROR_DISMISS_MS)
     }
+  }
+
+  setLiveHint(liveHint: string, compact = false): void {
+    if (this.snapshot.liveHint === liveHint && this.snapshot.compact === compact) return
+    this.snapshot = { ...this.snapshot, liveHint, compact }
+    this.emit()
   }
 
   pushAudioLevel(level: number): void {

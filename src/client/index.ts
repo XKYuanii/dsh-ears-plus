@@ -60,12 +60,10 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
     void settingsController.refreshBackends()
 
     void ({} as ConversationSlotProps)
-    remoteCtx.slots.inject('conversation.input.right', () =>
+    remoteCtx.slots.inject('conversation.input.activity', () =>
       remoteCtx.slots.register(
         {
-          name: 'conversation.input.right',
-          id: 'dsh-ears-voice',
-          order: 30,
+          name: 'conversation.input.activity',
           locale: LOCALE_NAMESPACE,
           inject: (sessionId) => ({
             remote: earsRemote,

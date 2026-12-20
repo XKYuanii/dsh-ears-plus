@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { startLiveDictation, type LiveRecording } from './live-dictation.js'
+import { useVoiceSend } from './voice-send.js'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots'
 import type { InputActions, InputState } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
 import { effectiveRecognitionLanguage, effectiveRecordingSeconds } from '../config.js'
-import { isEarsErrorCode } from '../errors.js'
 import type { EarsSettings } from '../config.js'
 import type { AsrBackendInfo } from '../remote-contract.js'
 import { AudioLevelMonitor } from '../asr/audio-level.js'
@@ -12,7 +13,7 @@ import { RealtimeAudioCaptureSession, isRealtimeAudioCaptureAvailable } from './
 import { WebSpeechSession, isWebSpeechAvailable } from '../asr/web-speech.js'
 import type { EarsRemote } from '../remote.js'
 import styles from './MicrophoneButton.module.css'
-import { base64ByteLength, classifyVoiceFailure, failureMessage, isTrivialRecording, remoteFailureDetail, remoteFailureParams } from './voice-error.js'
+import { applyVoiceFailure, base64ByteLength, isTrivialRecording } from './voice-error.js'
 import { commitTranscript, updateDraft } from './voice-flow.js'
 import { matchesShortcut } from '../shortcut.js'
 import { fallbackTranslate, localizedErrorText, type Translate } from './settings-locale.js'
@@ -65,6 +66,8 @@ export function MicrophoneButton({ useInput, inputActions, remote, useEarsSettin
   const draft = useInput((value) => value.draft)
   const actionsRef = useRef(inputActions)
   const latestDraftRef = useRef(draft)
+  const liveRef = useRef<LiveRecording | null>(null)
+  const autoSendAfterStopRef = useRef<number | null>(null)
   const uiLocale = useUiLocale?.() ?? 'zh'
   const settings = useEarsSettings((value) => value)
   const backendInfo = useEarsBackends((value) => value)
@@ -80,7 +83,9 @@ export function MicrophoneButton({ useInput, inputActions, remote, useEarsSettin
     actionsRef.current = inputActions
   }, [inputActions])
 
-  useEffect(() => {
+  useVoiceSend({ buttonRef, liveRef, autoSendAfterStopRef, latestDraftRef, actionsRef, voiceSession })
+
+  useLayoutEffect(() => {
     latestDraftRef.current = draft
   }, [draft])
 
@@ -113,11 +118,11 @@ export function MicrophoneButton({ useInput, inputActions, remote, useEarsSettin
   }, [])
 
   useEffect(() => {
-    stopRecordingRef.current = null
     const stop = voiceSession.onStopRequested(() => {
       void stopRecordingRef.current?.()
     })
     const cancel = voiceSession.onCancelRequested(() => {
+      liveRef.current?.abort()
       transcribeAbortRef.current?.abort()
       polishAbortRef.current?.abort()
       mediaStartCancelledRef.current = true
@@ -140,6 +145,7 @@ export function MicrophoneButton({ useInput, inputActions, remote, useEarsSettin
     mountedRef.current = true
     const releaseSounds = retainSounds()
     return () => {
+      liveRef.current?.abort()
       mountedRef.current = false
       stopRecordingRef.current = null
       voiceSession.setState('idle')
@@ -382,6 +388,12 @@ export function MicrophoneButton({ useInput, inputActions, remote, useEarsSettin
   }
 
   const startRealtimeRecording = async () => {
+    if (settingsRef.current.cloudAsrProvider === 'volcengine') {
+      return startLiveDictation({
+        liveRef, voiceSession, mountedRef, settingsRef, autoSendAfterStopRef,
+        latestDraftRef, actionsRef, polishAbortRef, remote, setState, uiLocale, buttonRef
+      })
+    }
     const baseDraft = draft
     const startController = new AbortController()
     realtimeStartAbortRef.current = startController
@@ -445,6 +457,7 @@ export function MicrophoneButton({ useInput, inputActions, remote, useEarsSettin
   }
 
   const stopRecording = async () => {
+    if (liveRef.current) return liveRef.current.stop()
     clearRecordingTimer(recordingTimerRef)
     if (state === 'starting' && speechSessionRef.current === null && mediaSessionRef.current === null && realtimeCaptureRef.current === null && realtimeRemoteSessionIdRef.current === null) {
       playToggleClick(settingsRef.current, 0.4)
@@ -623,6 +636,7 @@ export function MicrophoneButton({ useInput, inputActions, remote, useEarsSettin
         type="button"
         aria-label={ariaLabel}
         aria-pressed={active}
+        data-ears-live={active || undefined}
         disabled={busy}
         className={styles.button}
         data-state={state}
@@ -631,7 +645,7 @@ export function MicrophoneButton({ useInput, inputActions, remote, useEarsSettin
         onFocus={prewarmMicrophone}
         onClick={toggle}
       >
-        <MicrophoneIcon />
+        {active ? <LiveMicGlyph levels={voiceSnapshot.levels} /> : <MicrophoneIcon />}
       </button>
     </Tooltip>
   )
@@ -651,24 +665,6 @@ function clearRecordingTimer(timerRef: { current: ReturnType<typeof setTimeout> 
 function playToggleClick(settings: EarsSettings, intensity: number): void {
   if (settings.voiceSoundsEnabled === false) return
   playClick(intensity)
-}
-
-function applyVoiceFailure(session: VoiceInputSession, source: 'asr' | 'polish', error: unknown): void {
-  const code = error !== null && typeof error === 'object' && 'code' in error && typeof error.code === 'string' ? error.code : undefined
-  const message = error !== null && typeof error === 'object' && 'message' in error && typeof error.message === 'string' ? error.message : failureMessage(error)
-  const detail = remoteFailureDetail({ code, message })
-  const detailCode = isEarsErrorCode(code) ? code : undefined
-  const detailParams = remoteFailureParams(error)
-  const kind = classifyVoiceFailure(detail, code)
-  if (kind === 'empty') {
-    session.setState('idle')
-    return
-  }
-  if (kind === 'config') {
-    session.setState('error', '', detailCode, detailParams)
-    return
-  }
-  session.setState(source === 'polish' ? 'polish-error' : 'upstream-error', detail, detailCode, detailParams)
 }
 
 function micUnavailableTooltip(reason: MicUnavailableReason, backends: readonly AsrBackendInfo[], t: Translate): string {
@@ -701,6 +697,18 @@ function MicrophoneIcon() {
         strokeLinejoin="round"
         strokeWidth="1.4"
       />
+    </svg>
+  )
+}
+
+function LiveMicGlyph({ levels }: { levels: readonly number[] }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      {[2, 0, 1].map((lag, i) => {
+        const level = levels.at(-1 - lag) ?? 0
+        const height = 4.5 + level * (i === 1 ? 9 : 6)
+        return <rect key={lag} x={3 + 4 * i} y={8 - height / 2} width={2} height={height} rx={1} />
+      })}
     </svg>
   )
 }

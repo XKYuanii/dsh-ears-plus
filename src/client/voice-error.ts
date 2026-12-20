@@ -1,3 +1,4 @@
+import type { VoiceInputSession } from './voice-session.js'
 import { EARS_ERROR_CODES, earsErrorParams, isEarsErrorCode } from '../errors.js'
 import { localizedErrorText, type Translate } from './settings-locale.js'
 
@@ -131,4 +132,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function looksGenericCode(code: string): boolean {
   return /^(error|failed|exception|internal)$/i.test(code)
+}
+
+export function applyVoiceFailure(session: VoiceInputSession, source: 'asr' | 'polish', error: unknown): void {
+  const code = error !== null && typeof error === 'object' && 'code' in error && typeof error.code === 'string' ? error.code : undefined
+  const message = error !== null && typeof error === 'object' && 'message' in error && typeof error.message === 'string' ? error.message : failureMessage(error)
+  const detail = remoteFailureDetail({ code, message })
+  const detailCode = isEarsErrorCode(code) ? code : undefined
+  const detailParams = remoteFailureParams(error)
+  const kind = classifyVoiceFailure(detail, code)
+  if (kind === 'empty') {
+    session.setState('idle')
+    return
+  }
+  if (kind === 'config') {
+    session.setState('error', '', detailCode, detailParams)
+    return
+  }
+  session.setState(source === 'polish' ? 'polish-error' : 'upstream-error', detail, detailCode, detailParams)
 }

@@ -84,6 +84,27 @@ describe('realtime audio capture capability detection', () => {
 })
 
 describe('RealtimeAudioCaptureSession', () => {
+  it('buffers the opening syllables until the handshake and flushes a partial tail', async () => {
+    const context = new FakeAudioContext()
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: async () => new FakeStream() } })
+    vi.stubGlobal('AudioContext', class extends FakeAudioContext {
+      constructor() { super(); Object.assign(this, context) }
+    })
+    const session = await RealtimeAudioCaptureSession.create(new AbortController().signal)
+    const handshake = Promise.withResolvers<void>()
+    const sizes: number[] = []
+    session.start(async chunk => { sizes.push(decodePcm16(chunk).length) }, {
+      ready: handshake.promise, onSamples: vi.fn(), fail: error => { throw error }
+    })
+    emitAudio(context, samplesOf(3500, 0.25))
+    await Promise.resolve()
+    expect(sizes).toEqual([])
+    const stop = session.stop()
+    handshake.resolve()
+    await stop
+    expect(sizes).toEqual([3200, 300])
+  })
+
   it('captures mono PCM16 chunks at 16 kHz and releases resources on stop', async () => {
     const stream = new FakeStream()
     const context = new FakeAudioContext()

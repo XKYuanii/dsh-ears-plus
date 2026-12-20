@@ -26,8 +26,8 @@ const EXIT_DURATION_MS = 180
 
 export function VoiceRecognitionBar({ voiceSession, t: slotT, earsT }: VoiceRecognitionBarProps) {
   const t = slotT ?? earsT ?? fallbackTranslate
-  const { state, levels, detail, detailCode, detailParams } = useVoiceInputSession(voiceSession)
-  const active = isVisibleState(state)
+  const { state, levels, compact, liveHint, detail, detailCode, detailParams } = useVoiceInputSession(voiceSession)
+  const active = !compact && isVisibleState(state)
   const [phase, setPhase] = useState<PresentationPhase>(active ? 'visible' : 'hidden')
   const rootRef = useRef<HTMLDivElement>(null)
   const hasShownRef = useRef(active)
@@ -59,7 +59,7 @@ export function VoiceRecognitionBar({ voiceSession, t: slotT, earsT }: VoiceReco
 
   const display = active ? { state, levels, detail, ...(detailCode === undefined ? {} : { detailCode }), ...(detailParams === undefined ? {} : { detailParams }) } : lastDisplayRef.current
   const processing = display.state === 'transcribing' || display.state === 'polishing'
-  const label = statusLabel(display, t)
+  const label = liveHint || statusLabel(display, t)
   const notice = display.state === 'error' || display.state === 'polish-error' || display.state === 'upstream-error'
   const action = recognitionBarAction(display.state)
   const actionLabel = action === 'stop' ? t('voiceStop') : action === 'discard' ? t('voiceDiscard') : t('voiceBusy')

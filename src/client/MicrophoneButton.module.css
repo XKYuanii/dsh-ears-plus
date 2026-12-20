@@ -101,3 +101,38 @@
     transition: none;
   }
 }
+
+::highlight(dsh-ears-preview) { color: #929296; }
+@media (prefers-color-scheme:dark) { ::highlight(dsh-ears-preview) { color: #a0a0a5; } }
+button[data-ears-live=true] { background:#e45252!important; color:#fff!important; border-radius:50%; }
+@media (hover:hover) { button[data-ears-live=true]:hover { background:#d64545!important; } }
+button[data-ears-live=true]:active { scale:.95; }
+@media (prefers-reduced-motion:no-preference) { button[data-ears-live=true] rect { transition:height 68ms linear, y 68ms linear; } }
+@media (forced-colors:active) { ::highlight(dsh-ears-preview) { color:GrayText; } }
+
+button[data-ears-send] {
+  position: relative;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  background: var(--dsw-alias-button-info-fill, #4176e6) !important;
+  color: white !important;
+}
+button[data-ears-send=waiting] { cursor: progress !important; }
+button[data-ears-send=waiting] > svg { opacity: 0; }
+button[data-ears-send=waiting]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 12px;
+  height: 12px;
+  margin: auto;
+  border: 2px solid rgb(255 255 255 / .32);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: waiting 800ms linear infinite;
+}
+@keyframes waiting { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  button[data-ears-send=waiting]::after { animation: none; }
+}

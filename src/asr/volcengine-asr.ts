@@ -4,7 +4,14 @@ import { EARS_ERROR_CODES, EarsError } from '../errors.js'
 import { readBoundedText } from './transport.js'
 import { VOLCENGINE_API_HOST } from '../settings/recognition.js'
 
-export const VOLCENGINE_REALTIME_PATH = '/api/v3/sauc/bigmodel_nostream'
+export const VOLCENGINE_REALTIME_PATH = '/api/v3/sauc/bigmodel_async'
+const SENTENCE_PATH = '/api/v3/sauc/bigmodel_nostream'
+
+// The default bilingual model supports partial hypotheses and second-pass correction.
+// Explicit language overrides retain the sentence service's language support.
+function useLiveRecognition(language?: string): boolean {
+  return !language?.trim() || /^zh-CN$/i.test(language.trim())
+}
 export const VOLCENGINE_AUC_SUBMIT_PATH = '/api/v3/auc/bigmodel/submit'
 export const VOLCENGINE_AUC_QUERY_PATH = '/api/v3/auc/bigmodel/query'
 export const VOLCENGINE_RECORDING_TIMEOUT_MS = 120_000
@@ -331,6 +338,7 @@ export interface VolcengineRealtimeTranscript {
 }
 
 export interface VolcengineWebSocket {
+  readonly bufferedAmount?: number
   readonly readyState: number
   binaryType: string
   send(data: ArrayBuffer | ArrayBufferView | string): void
@@ -346,8 +354,8 @@ export interface VolcengineWebSocketEvent {
   readonly reason?: string
 }
 
-export function volcengineRealtimeUrl(): string {
-  return `wss://${VOLCENGINE_API_HOST}${VOLCENGINE_REALTIME_PATH}`
+export function volcengineRealtimeUrl(language?: string): string {
+  return `wss://${VOLCENGINE_API_HOST}${useLiveRecognition(language) ? VOLCENGINE_REALTIME_PATH : SENTENCE_PATH}`
 }
 
 export function volcengineRealtimePayload(language?: string): Record<string, unknown> {
@@ -362,13 +370,13 @@ export function volcengineRealtimePayload(language?: string): Record<string, unk
       channel: 1,
       ...(trimmed === '' ? {} : { language: trimmed })
     },
-    request: volcengineRecognitionRequest()
+    request: useLiveRecognition(language) ? { ...volcengineRecognitionRequest(), enable_nonstream: true } : volcengineRecognitionRequest()
   }
 }
 
 /**
- * Host-owned one-way streaming session. The full client request is sent once
- * when the socket opens; every audio chunk draws a cumulative response, and a
+ * Host-owned streaming session. The full client request is sent once
+ * when the socket opens; responses contain cumulative text, and a
  * short silence chunk with the negative-sequence last flag ends the stream.
  * A server close after `is_last_package` (close code 1000) is a normal finish.
  */
@@ -396,7 +404,7 @@ export class VolcengineRealtimeAsrSession {
     const factory = this.options.webSocketFactory ?? defaultWebSocketFactory
     const requestId = randomUUID()
     const headers = volcengineAuthHeaders(apiKey, this.options.resourceId, requestId)
-    const socket = factory(volcengineRealtimeUrl(), headers)
+    const socket = factory(volcengineRealtimeUrl(this.options.language), headers)
     socket.binaryType = 'arraybuffer'
     this.socket = socket
     socket.addEventListener('open', this.onOpen)
@@ -420,6 +428,9 @@ export class VolcengineRealtimeAsrSession {
     if (audio.byteLength === 0) return this.snapshot()
     const socket = this.requireSocket()
     if (!this.opened || this.ended || this.closed) throw new EarsError(EARS_ERROR_CODES.asrUnexpected, 'Volcano Engine realtime recognition is not active')
+    if ((socket.bufferedAmount ?? 0) > VOLCENGINE_SAMPLE_RATE * 2 * 6) {
+      throw new EarsError(EARS_ERROR_CODES.asrRequestTimedOut, 'Volcano Engine audio upload stalled')
+    }
     socket.send(volcengineAudioRequestFrame(this.sequence, audio, false))
     this.sequence += 1
     // Gateway responses update the snapshot asynchronously. Audio delivery is
@@ -519,21 +530,14 @@ export class VolcengineRealtimeAsrSession {
   }
 
   private applyResult(payloadMsg: Record<string, unknown>): void {
-    const result = isRecord(payloadMsg.result) ? payloadMsg.result : undefined
-    if (result === undefined) return
-    const text = typeof result.text === 'string' ? result.text.trim() : ''
-    if (text !== '') {
-      // result_type=full returns the accumulated whole-sentence text.
-      this.transcript = text
-      return
-    }
-    const utterances = Array.isArray(result.utterances) ? result.utterances : []
-    const definite = utterances
-      .filter(isRecord)
-      .filter((utterance) => utterance.definite === true)
-      .map((utterance) => (typeof utterance.text === 'string' ? utterance.text.trim() : ''))
-      .filter(Boolean)
-    if (definite.length > 0) this.transcript = definite.join('')
+    const items = Array.isArray(payloadMsg.result) ? payloadMsg.result : [payloadMsg.result]
+    const text = items.filter(isRecord).map(result => {
+      if (typeof result.text === 'string' && result.text.trim()) return result.text
+      if (!Array.isArray(result.utterances)) return ''
+      return result.utterances.filter(isRecord).map(u => typeof u.text === 'string' ? u.text : '').join('')
+    }).join('').trim()
+    // A trailer containing only duration metadata should preserve the last text.
+    if (text) this.transcript = text
   }
 
   private readonly onError = (): void => {

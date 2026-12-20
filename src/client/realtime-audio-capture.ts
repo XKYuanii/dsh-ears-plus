@@ -1,3 +1,4 @@
+import { acquireMicrophone } from '../asr/media-recorder.js'
 import { AudioLevelMonitor, VOICE_AUDIO_CONSTRAINTS } from '../asr/audio-level.js'
 import { audioToPcm16Wav } from '../asr/pcm-wav.js'
 
@@ -14,9 +15,15 @@ export function isRealtimeAudioCaptureAvailable(): boolean {
   return Constructor !== undefined && typeof Constructor.prototype.createScriptProcessor === 'function'
 }
 
+export interface LiveCaptureOptions {
+  readonly ready: Promise<void>
+  readonly onSamples: (samples: Float32Array) => void
+  readonly fail: (error: unknown) => void
+}
+
 export interface RealtimeAudioCapture {
   createLevelMonitor(onLevel: (level: number) => void): AudioLevelMonitor
-  start(onChunk: (audioBase64: string) => Promise<void>): void
+  start(onChunk: (audioBase64: string) => Promise<void>, live?: LiveCaptureOptions): void
   stop(): Promise<void>
   abort(): void
 }
@@ -36,6 +43,13 @@ export class RealtimeAudioCaptureSession implements RealtimeAudioCapture {
   private deliveryGeneration = 0
   private closed = false
   private failure: unknown
+  private live?: LiveCaptureOptions
+  private chunkBytes = REALTIME_AUDIO_CHUNK_BYTES
+  private queued = 0
+
+  get microphoneActive(): boolean {
+    return this.stream.getTracks().some(track => track.readyState !== 'ended')
+  }
 
   private constructor(stream: MediaStream, context: AudioContextLike) {
     this.stream = stream
@@ -50,6 +64,7 @@ export class RealtimeAudioCaptureSession implements RealtimeAudioCapture {
     this.processor.onaudioprocess = (event) => {
       if (this.closed || this.onChunk === undefined) return
       const samples = event.inputBuffer.getChannelData(0)
+      this.live?.onSamples(samples)
       const resampled = resampleToPcm16(samples, event.inputBuffer.sampleRate, this.resamplePhase)
       this.resamplePhase = resampled.phase
       if (resampled.pcm.byteLength === 0) return
@@ -57,19 +72,29 @@ export class RealtimeAudioCaptureSession implements RealtimeAudioCapture {
     }
   }
 
-  static async create(): Promise<RealtimeAudioCaptureSession> {
+  static async create(signal?: AbortSignal): Promise<RealtimeAudioCaptureSession> {
     if (!isRealtimeAudioCaptureAvailable()) throw new Error('Realtime audio capture is unavailable in this browser')
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: VOICE_AUDIO_CONSTRAINTS })
+    const stream = signal ? await acquireMicrophone() : await navigator.mediaDevices.getUserMedia({ audio: VOICE_AUDIO_CONSTRAINTS })
+    let context: AudioContext | undefined
+    const release = () => {
+      stopTracks(stream)
+      void context?.close().catch(() => undefined)
+    }
     try {
       const scope = globalThis as typeof globalThis & { webkitAudioContext?: typeof AudioContext }
       const Constructor = scope.AudioContext ?? scope.webkitAudioContext
       if (Constructor === undefined) throw new Error('Realtime audio capture is unavailable in this browser')
-      const context = new Constructor()
+      signal?.throwIfAborted()
+      context = new Constructor()
+      signal?.addEventListener('abort', release, { once: true })
       await context.resume()
+      signal?.throwIfAborted()
       return new RealtimeAudioCaptureSession(stream, context)
     } catch (error) {
-      stopTracks(stream)
+      if (!signal?.aborted || !context) release()
       throw error
+    } finally {
+      signal?.removeEventListener('abort', release)
     }
   }
 
@@ -78,8 +103,11 @@ export class RealtimeAudioCaptureSession implements RealtimeAudioCapture {
     return AudioLevelMonitor.fromStream(this.stream, onLevel)
   }
 
-  start(onChunk: (audioBase64: string) => Promise<void>): void {
+  start(onChunk: (audioBase64: string) => Promise<void>, live?: LiveCaptureOptions): void {
     if (this.closed) throw new Error('Realtime audio capture is no longer active')
+    this.live = live
+    // 200 ms mono PCM16 for Volcengine. Retain the other providers' cadence.
+    if (live) this.chunkBytes = TARGET_SAMPLE_RATE * 2 / 5
     this.onChunk = onChunk
   }
 
@@ -125,20 +153,25 @@ export class RealtimeAudioCaptureSession implements RealtimeAudioCapture {
     combined.set(this.pendingPcm)
     combined.set(pcm, this.pendingPcm.byteLength)
     let offset = 0
-    while (combined.byteLength - offset >= REALTIME_AUDIO_CHUNK_BYTES) {
-      this.enqueueChunk(callback, combined.subarray(offset, offset + REALTIME_AUDIO_CHUNK_BYTES))
-      offset += REALTIME_AUDIO_CHUNK_BYTES
+    while (combined.byteLength - offset >= this.chunkBytes) {
+      this.enqueueChunk(callback, combined.subarray(offset, offset + this.chunkBytes))
+      offset += this.chunkBytes
     }
     this.pendingPcm = combined.slice(offset)
   }
 
   private enqueueChunk(callback: (audioBase64: string) => Promise<void>, pcm: Uint8Array): void {
     const generation = this.deliveryGeneration
+    if (this.live && ++this.queued > 60) return this.live.fail(new Error('Audio upload stalled'))
     this.queue = this.queue.then(async () => {
       if (generation !== this.deliveryGeneration || this.failure !== undefined) return
+      if (this.live) await this.live.ready
+      if (generation !== this.deliveryGeneration) return
       await deliverChunk(callback, bytesToBase64(pcm))
+      if (this.live) --this.queued
     }).catch((error) => {
       this.failure ??= error
+      if (generation === this.deliveryGeneration) this.live?.fail(error)
     })
   }
 }

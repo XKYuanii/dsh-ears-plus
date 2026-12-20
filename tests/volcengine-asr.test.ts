@@ -142,6 +142,13 @@ function jsonResponse(body: unknown, statusCode: string, message: string): Respo
 }
 
 describe('Volcano Engine binary framing', () => {
+  it('selects live revisions only for the bilingual streaming service', () => {
+    expect(volcengineRealtimeUrl()).toMatch(/\/bigmodel_async$/)
+    expect(volcengineRealtimePayload('zh-CN').request).toHaveProperty('enable_nonstream', true)
+    expect(volcengineRealtimeUrl('ja-JP')).toMatch(/\/bigmodel_nostream$/)
+    expect(volcengineRealtimePayload('ja-JP').request).not.toHaveProperty('enable_nonstream')
+  })
+
   it('wraps the full client request in a gzip JSON frame', () => {
     const payload = volcengineRealtimePayload('zh-CN')
     expect(payload).toMatchObject({
@@ -374,7 +381,7 @@ describe('Volcano Engine one-way streaming session', () => {
     expect(Array.from(lastFrame.payload)).toEqual(new Array<number>(3200).fill(0))
   })
 
-  it('falls back to definite utterances when the result text is empty', async () => {
+  it('includes the pending utterance when full text is omitted', async () => {
     const socket = new FakeWebSocket({}, [handshakeResponse])
     const session = new VolcengineRealtimeAsrSession({
       apiKey: 'vk-test',
@@ -387,7 +394,7 @@ describe('Volcano Engine one-way streaming session', () => {
       { definite: true, text: '第一句' },
       { definite: false, text: '第二' }
     ] } }, 2).buffer })
-    expect(session.snapshot()).toEqual({ text: '第一句', final: false })
+    expect(session.snapshot()).toEqual({ text: '第一句第二', final: false })
   })
 
   it('surfaces a server error frame as a business failure', async () => {

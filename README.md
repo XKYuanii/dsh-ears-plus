@@ -34,6 +34,10 @@ dsh plugin --profile web add --allow-build=@fugood/whisper.node ./dsh-ears-plus-
 
 Restart the web host and refresh the browser. Desktop manages its own profile.
 
+## Optional DS Remote support
+
+The [Remote add-on](https://github.com/XKYuanii/dsh-ears-plus/tree/master/extras/remote) is a separate ZIP for Windows Desktop and DS Harness Remote 0.6.11. Choose local voice routing, image previews or Markdown previews between trusted sibling workspaces independently. Installing the voice plugin leaves Remote unchanged.
+
 ## Build from source
 
 ```sh
